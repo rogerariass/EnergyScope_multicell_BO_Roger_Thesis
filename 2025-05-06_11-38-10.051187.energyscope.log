@@ -1,0 +1,21 @@
+25/05/06 11:38:12 [INFO    ] (read_data_indep): Read indep data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/00_INDEP
+25/05/06 11:38:12 [INFO    ] (init_regions): Initialising regions: SA-BN, SA-PA, SA-SC, SA-TJ, SIN
+25/05/06 11:38:12 [INFO    ] (read_data): Read data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/02_REF_REGION
+25/05/06 11:38:12 [INFO    ] (read_data): Read data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/SA-BN
+25/05/06 11:38:12 [INFO    ] (read_data): Read data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/SA-PA
+25/05/06 11:38:12 [INFO    ] (read_data): Read data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/SA-SC
+25/05/06 11:38:13 [INFO    ] (read_data): Read data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/SA-TJ
+25/05/06 11:38:13 [INFO    ] (read_data): Read data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/SIN
+25/05/06 11:38:13 [INFO    ] (read_data_exch): Read exchanges data from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/Data/2021/01_EXCH
+25/05/06 11:38:13 [INFO    ] (init_ta): Initializing TemporalAggregation with kmedoid algorithm
+25/05/06 11:38:13 [INFO    ] (kmedoid_clustering): Starting kmedoid clustering of typical days based on /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/case_studies/SA-BN_SA-PA_SA-SC_SA-TJ_SIN/00_td_dat/data_16.dat
+25/05/06 11:38:53 [INFO    ] (kmedoid_clustering): End of typical days clustering
+25/05/06 11:38:53 [INFO    ] (__init__): The typical days clustering has an time series error of 0.0890590647766067
+25/05/06 11:38:53 [INFO    ] (generate_t_h_td): t_h_td and td_count generated
+25/05/06 11:38:53 [INFO    ] (print_td_data): Printing TD data into /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/case_studies/SA-BN_SA-PA_SA-SC_SA-TJ_SIN/BAU/reg_16TD.dat
+25/05/06 11:38:53 [INFO    ] (generate_t_h_td): t_h_td and td_count generated
+25/05/06 11:38:54 [INFO    ] (print_data): Printing regional data into /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/case_studies/SA-BN_SA-PA_SA-SC_SA-TJ_SIN/BAU
+25/05/06 11:38:54 [INFO    ] (set_esom): Copying mod file from /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/esmc/energy_model to /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/case_studies/SA-BN_SA-PA_SA-SC_SA-TJ_SIN/BAU
+25/05/06 11:38:54 [INFO    ] (set_esom): Using default ampl_options
+25/05/06 11:38:54 [INFO    ] (set_esom): Setting esom into /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/case_studies/SA-BN_SA-PA_SA-SC_SA-TJ_SIN/BAU
+25/05/06 11:38:54 [INFO    ] (update_version): Updating /Users/roger/PycharmProjects/EnergyScope_Multicell_BO_Roger-main/case_studies/SA-BN_SA-PA_SA-SC_SA-TJ_SIN/versions.json
