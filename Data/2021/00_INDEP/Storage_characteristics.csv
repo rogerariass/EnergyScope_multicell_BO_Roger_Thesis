@@ -2,6 +2,7 @@ param :;storage_availability;storage_losses
 DAM_STORAGE;1;0
 PHS;1;0
 BATT_LI;1;0.0002
+BATT_HS;1;0.0002
 BEV_BATT;0.2;0.0002
 PHEV_BATT;0.2;0.0002
 TS_DEC_DIRECT_ELEC;1;0.00824

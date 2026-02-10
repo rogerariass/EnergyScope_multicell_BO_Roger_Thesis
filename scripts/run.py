@@ -11,7 +11,7 @@ from esmc import Esmc
 from esmc.common import bo_country_code, CSV_SEPARATOR
 
 # defining cases
-cases = ['BAU']
+cases = ['14_08_2050']
 
 # costs_opt = {'ref': 1534711.614}
 
@@ -29,6 +29,7 @@ from pathlib import Path
 ampl_path = Path("/Applications/ampl")
 
 # info to switch off unused constraints
+#gwp_limit_overall = None
 gwp_limit_overall = None
 re_share_primary = None
 f_perc = True
@@ -48,7 +49,7 @@ for c in cases:
               'gwp_limit_overall': gwp_limit_overall,
               're_share_primary': re_share_primary,
               'f_perc': f_perc,
-              'year': 2021}
+              'year': 2050}
 
     # initialize EnergyScope Multi-cells framework
     my_model = Esmc(config, nbr_td=tds)

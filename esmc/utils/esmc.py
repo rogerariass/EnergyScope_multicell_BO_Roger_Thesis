@@ -1143,7 +1143,7 @@ class Esmc:
         assets.loc[sto_losses.index, 'F_year'] = sto_losses['Storage_power']
         # replace Storage_in and Storage_out by values deduced from Storage_power
         # such that at each hour the flow goes only in 1 direction
-        threshold = 1e-2
+        threshold = 1e-7
         storage_power['Storage_in'] = storage_power['Storage_power'].mask((storage_power['Storage_power'] > -threshold),
                                                                           np.nan)
         storage_power['Storage_out'] = storage_power['Storage_power'].mask((storage_power['Storage_power'] < threshold),

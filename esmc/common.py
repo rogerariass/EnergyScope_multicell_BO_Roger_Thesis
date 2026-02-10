@@ -75,8 +75,8 @@ eu34_full_names = ['Albania', 'Austria', 'Bosnia and Herzegovina', 'Belgium', 'B
                    'United Kingdom', 'Kosovo']
 
 # Defining codes for Bolivia (HASC code)
-bo_country_code = ['SIN', 'SA-BN', 'SA-PA', 'SA-TJ', 'SA-SC']
-bo_full_names = ['Sistema Interconectado Nacional', 'Sistemas Aislados Beni', 'Sistemas Aislados Pando', 'Sistemas Aislados Tarija', 'Sistemas Aislados Santa Cruz']
+bo_country_code = ['SIN', 'SA-BN', 'SA-PA', 'SA-TJ', 'SA-SC', 'HL', 'LL', 'VL']
+bo_full_names = ['Sistema Interconectado Nacional', 'Sistemas Aislados Beni', 'Sistemas Aislados Pando', 'Sistemas Aislados Tarija', 'Sistemas Aislados Santa Cruz', 'Highlands', 'Lowlands', 'Valleys']
 
 # dictionnary for plotting
 color_dict = {
@@ -123,6 +123,7 @@ color_dict = {
     "BIOMASS_TO_POWER": "peru",
     "PV_ROOFTOP": "yellow",
     "PV_UTILITY": "gold",
+    "PV_HS": "yellow",
     "ST_POWER_BLOCK": "goldenrod",
     "PT_POWER_BLOCK": "goldenrod",
     "WIND_ONSHORE": "lawngreen",
@@ -256,6 +257,7 @@ color_dict = {
     "DAM_STORAGE": "darkslateblue",
     "PHS": "dodgerblue",
     "BATT_LI": "royalblue",
+    "BATT_HS": "royalblue",
     "BEV_BATT": "deepskyblue",
     "PHEV_BATT": "lightskyblue",
     "TS_DEC_DIRECT_ELEC": "darkgoldenrod",
@@ -359,6 +361,7 @@ plotting_names = {
     "BIOMASS_TO_POWER": "Biomass power plant",
     "PV_ROOFTOP": "Rooftop PV",
     "PV_UTILITY": "Utility PV",
+    "PV_HS": "HomeSystem PV",
     "ST_POWER_BLOCK": "CSP power block",
     "PT_POWER_BLOCK": "CSP power block",
     "PT_COLLECTOR": "CSP collector",
@@ -493,6 +496,7 @@ plotting_names = {
     "DAM_STORAGE": "Dam storage",
     "PHS": "PHS",
     "BATT_LI": "Li-ion batt.",
+    "BATT_HS": "li-ion HomeSystem batt.",
     "BEV_BATT": "BEV batt.",
     "PHEV_BATT": "PHEV batt.",
     "TS_DEC_DIRECT_ELEC": "Decen. thermal storage",

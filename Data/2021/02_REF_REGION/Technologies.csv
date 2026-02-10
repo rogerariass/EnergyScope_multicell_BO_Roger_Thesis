@@ -8,6 +8,7 @@ Electricity;Electricity;Intagrated gasification combined cycle with coal;COAL_IG
 Electricity;Electricity;Biomass power plant;BIOMASS_TO_POWER;1677.0152;69.9431;331.6;35;0.868;0;1;0;0;
 Electricity;Electricity;Photovoltaic rooftop;PV_ROOFTOP;737.8867059;9.726688396;2081.43;30;1;0;1;0;0;
 Electricity;Electricity;Photovoltaic utility scale;PV_UTILITY;1051.13;26.01945647;2081.43;30;1;0;1;0;0;
+Electricity;Electricity;Photovoltaic HomeSystem;PV_HS;4746.75;10;2081.43;30;1;0;1;0;0;
 Electricity;Electricity;Parabolic trough collectors;PT_COLLECTOR;4504.71429;62.65;0;25;1;0;1;0;0;
 Electricity;Electricity;Solar tower collectors;ST_COLLECTOR;5517.02;63;0;25;1;0;1;0;0;
 Electricity;Electricity;Parabolic trough power block;PT_POWER_BLOCK;1044.57;62.65;0;25;1;0;1;0;0;
@@ -21,6 +22,7 @@ Electricity;Electricity;Tidal range;TIDAL_RANGE;2867;178;0;40;1;0;1;0;0;
 Electricity;Electricity;Wave;WAVE;2912.5;97.4107;0;25;0.3995;0;1;0;0;
 Electricity;Electricity;Geothermal power plant;GEOTHERMAL;3772.171603;94.30429007;24929.09;50;0.914;0;1;0;0;
 Electricity;Electricity;Diesel genset;GENSET_DIESEL;384.6;5.769001632;516.55;30;0.85;0;1;0;0;
+Electricity;Electricity;Diesel genset HomeSystem;HS_DIESEL;1302.41;4.5;516.55;30;0.85;0;1;0;0;
 Electricity;Electricity;Open cycle gas turbine;OCGT;941.904649;23.54761623;183.79;30;0.85;0;1;0;0;
 Electricity;Electricity;Combined cycle gas turbine;CCGT;1253.082037;18.7961901;183.79;30;0.85;0;1;0;0;
 Electricity;Electricity;Grate-firing-steam turbine;ST_BIOMASS;1716.964771;39.82614252;165.33;30;0.868;0;1;0;0;
@@ -57,6 +59,7 @@ Heat;Heat low temperature decentralised;Boiler oil (decentralised);DEC_BOILER_OI
 Heat;Heat low temperature decentralised;Solar thermal (decentralised);DEC_SOLAR;757.56;8.405281393;221.22;25;1;0;1;0;0;
 Heat;Heat low temperature decentralised;Direct electrical heaters (decentralised);DEC_DIRECT_ELEC;43.61;0.190627801;1.47;15;1;0;1;0;0;
 Cold;Space cooling;Electrical refrigeration cycle;DEC_ELEC_COLD;528.88;22.1;164.89;20;1;0;1;0;0;
+Cold;Space cooling;Electrical fan;DEC_ELEC_COLD_FAN;528.88;22.1;164.89;20;1;0;1;0;0;
 Cold;Space cooling;Thermal refrigeration cycle gas;DEC_THHP_GAS_COLD;339.33;9.9;381.93;20;1;0;1;0;0;
 Cold;Process cooling;Industrial electric cooling;IND_ELEC_COLD;664.97;5.4;174.79;20;0.95;0;1;0;0;
 Mobility;Passenger public;Tram or metro;TRAMWAY_TROLLEY;625;12.5;0;30;0.342465753;0;1;0;0;
@@ -142,6 +145,7 @@ Synthetic fuels;Synthetic fuels;Gas to HVC;GAS_TO_HVC;907.75;22.69375242;0;25;0.
 Synthetic fuels;Synthetic fuels;Biomass to HVC;BIOMASS_TO_HVC;3311.7;98.8;0;20;0.994;0;1;0;0;
 Synthetic fuels;Synthetic fuels;Methanol to HVC;METHANOL_TO_HVC;0;0;0;20;1;0;1;0;0;
 Storage;Electricity storage;Batteries;BATT_LI;501.3;0.775025166;61.3;15;1;0;1;0;0;
+Storage;Electricity storage;Batteries HomeSystem;BATT_HS;658.82;10;61.3;15;1;0;1;0;0;
 Storage;Electricity storage;Compressed air energy storage;CAES;38.938;3.1799;0;50;1;0;1;0;0;
 Storage;Electricity storage;Batteries of electric cars;BEV_BATT;0;0;0;1;1;0;1;0;0;
 Storage;Electricity storage;Batteries of plug-in hybrid cars;PHEV_BATT;0;0;0;1;1;0;1;0;0;

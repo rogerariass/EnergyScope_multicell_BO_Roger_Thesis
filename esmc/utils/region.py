@@ -236,6 +236,7 @@ class Region:
         return
 
     def norm_ts(self, ts=None):
+
         """Compute the normalized time series
         Parameters
         ----------

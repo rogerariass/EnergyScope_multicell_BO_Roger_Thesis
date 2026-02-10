@@ -77,9 +77,11 @@ set NETWORK_TYPE {EXCHANGE_NETWORK_R} within TECHNOLOGIES; # different types of 
 # Define the group of regions
 set GROUPED_REGIONS := {'SIN'};
 
+set TECH_HS := {'PV_HS', 'HS_DIESEL', 'BATT_HS'};
+
 # Define a set that captures the relationships between GROUPED_REGIONS and related non-grouped regions
 set RELATED_PAIRS within {GROUPED_REGIONS, REGIONS} = {
-    ('SIN', 'SA-BN'), ('SIN', 'SA-PA'), ('SIN', 'SA-TJ'), ('SIN', 'SA-SC')
+    ('SIN', 'SA-BN'), ('SIN', 'SA-PA'), ('SIN', 'SA-TJ'), ('SIN', 'SA-SC'), ('SIN', 'HL'), ('SIN', 'LL'), ('SIN', 'VL')
 };
 
 #################################
@@ -142,7 +144,11 @@ param gwp_limit {REGIONS} >= 0;    # [ktCO2-eq./year] maximum gwp emissions allo
 param share_mobility_public_min{REGIONS} >= 0, <= 1; # %_public,min [-]: min limit for penetration of public mobility over total mobility 
 param share_mobility_public_max{REGIONS} >= 0, <= 1; # %_public,max [-]: max limit for penetration of public mobility over total mobility 
 param share_short_haul_flights_min{REGIONS} >= 0, <= 1; # %_aviation,min [-]: min limit for share of short-haul flight over total mobility 
-param share_short_haul_flights_max{REGIONS} >= 0, <= 1; # %_aviation,max [-]: max limit for share of short-haul flight over total mobility 
+param share_short_haul_flights_max{REGIONS} >= 0, <= 1; # %_aviation,max [-]: max limit for share of short-haul flight over total mobilityparam share_mobility_public_max{REGIONS} >= 0, <= 1; # %_public,max [-]: max limit for penetration of public mobility over total mobility
+
+param share_dispersion {REGIONS} >= 0, <= 1 default 0; # %_tasa_dispersion,max [-]:
+param pv_battery_ratio_min := 0.5; # kW PV por kWh batería
+param pv_battery_ratio_max := 2.0; # kW PV por kWh batería
 
 # Share train vs truck vs boat in freight transportation
 param share_freight_train_min{REGIONS} >= 0, <= 1; # %_rail,min [-]: min limit for penetration of train in freight transportation
@@ -622,7 +628,22 @@ subject to freight_of_exchanges_not_grouped {c1 in REGIONS diff GROUPED_REGIONS}
 
 
 subject to network_losses {c in REGIONS, eut in END_USES_TYPES, h in HOURS, td in TYPICAL_DAYS}:
-	Network_losses [c,eut,h,td] = (sum {j in TECHNOLOGIES diff STORAGE_TECH: layers_in_out [j, eut] > 0} ((layers_in_out[j, eut]) * F_t [c, j, h, td])) * loss_network [eut] + (sum {i in RESOURCES} ((layers_in_out[i, eut]) * R_t_exterior[c, i, h, td])) * loss_network [eut];
+	Network_losses [c,eut,h,td] = (sum {j in TECHNOLOGIES diff STORAGE_TECH diff TECH_HS: layers_in_out [j, eut] > 0} ((layers_in_out[j, eut]) * F_t [c, j, h, td])) * loss_network [eut] + (sum {i in RESOURCES} ((layers_in_out[i, eut]) * R_t_exterior[c, i, h, td])) * loss_network [eut];
+
+#subject to network_losses_HS {c in REGIONS, eut in END_USES_TYPES, h in HOURS, td in TYPICAL_DAYS}:
+#	Network_losses [c,eut,h,td] = (sum {j in TECH_HS diff STORAGE_TECH: layers_in_out [j, eut] > 0} ((layers_in_out[j, eut]) * F_t [c, j, h, td])) * 0.02;
+
+
+#subject to share_tech_hs {c in REGIONS, h in HOURS, td in TYPICAL_DAYS}:
+#		sum {j in TECH_HS diff STORAGE_TECH: layers_in_out[j, "ELECTRICITY"] > 0} (layers_in_out[j, "ELECTRICITY"] * F_t[c, j, h, td]) + sum {j in TECH_HS inter STORAGE_TECH} Storage_out[c, j, "ELECTRICITY", h, td] >= share_dispersion[c] * sum {j in TECHNOLOGIES diff STORAGE_TECH: layers_in_out[j, "ELECTRICITY"] > 0} (layers_in_out[j, "ELECTRICITY"] * F_t[c, j, h, td]);
+
+subject to share_tech_hs {c in REGIONS, h in HOURS, td in TYPICAL_DAYS}:
+#sum {j in TECH_HS diff STORAGE_TECH: layers_in_out[j, "ELECTRICITY"] > 0} (layers_in_out[j, "ELECTRICITY"] * F_t[c, j, h, td]) +     sum {j in TECH_HS inter STORAGE_TECH} (Storage_out[c, j, "ELECTRICITY", h, td] - Storage_in[c, j, "ELECTRICITY", h, td]) >=     share_dispersion[c] * (sum {j in TECHNOLOGIES diff STORAGE_TECH: layers_in_out[j, "ELECTRICITY"] > 0} (layers_in_out[j, "ELECTRICITY"] * F_t[c, j, h, td]) + layers_in_out["ELECTRICITY", "ELECTRICITY"] * (R_t_local[c, "ELECTRICITY", h, td] + R_t_exterior[c, "ELECTRICITY", h, td] + R_t_import[c, "ELECTRICITY", h, td] - R_t_export[c, "ELECTRICITY", h, td]));
+	sum {j in TECH_HS diff STORAGE_TECH: layers_in_out[j, "ELECTRICITY"] > 0} (layers_in_out[j, "ELECTRICITY"] * F_t[c, j, h, td]) +     sum {j in TECH_HS inter STORAGE_TECH} (Storage_out[c, j, "ELECTRICITY", h, td] - Storage_in[c, j, "ELECTRICITY", h, td]) >=     share_dispersion[c] * (sum {j in TECHNOLOGIES diff STORAGE_TECH: layers_in_out[j, "ELECTRICITY"] > 0} (layers_in_out[j, "ELECTRICITY"] * F_t[c, j, h, td]) + layers_in_out["ELECTRICITY", "ELECTRICITY"] * (R_t_local[c, "ELECTRICITY", h, td] + R_t_exterior[c, "ELECTRICITY", h, td]));
+
+#subject to share_tech_hs_annual {c in REGIONS}:
+#sum {t in PERIODS, h in HOUR_OF_PERIOD[t], td in TYPICAL_DAY_OF_PERIOD[t]} (sum {j in TECHNOLOGIES diff TECH_HS diff STORAGE_TECH}(F_t[c, j, h, td] * t_op[h, td]) + (R_t_local[c, "ELECTRICITY", h, td] + R_t_exterior[c, "ELECTRICITY", h, td] +          R_t_import[c, "ELECTRICITY", h, td] - R_t_export[c, "ELECTRICITY", h, td]) * t_op[h, td]) <= (1 - share_dispersion[c]) * sum {t in PERIODS, h in HOUR_OF_PERIOD[t], td in TYPICAL_DAY_OF_PERIOD[t]} (sum {j in TECHNOLOGIES diff STORAGE_TECH}             (F_t[c, j, h, td] * t_op[h, td]) + (R_t_local[c, "ELECTRICITY", h, td] + R_t_exterior[c, "ELECTRICITY", h, td] + R_t_import[c, "ELECTRICITY", h, td] - R_t_export[c, "ELECTRICITY", h, td]) * t_op[h, td]);
+#	sum {t in PERIODS, h in HOUR_OF_PERIOD[t], td in TYPICAL_DAY_OF_PERIOD[t]} (sum {j in TECHNOLOGIES diff TECH_HS diff STORAGE_TECH}(F_t[c, j, h, td] * t_op[h, td]) + (R_t_local[c, "ELECTRICITY", h, td] + R_t_exterior[c, "ELECTRICITY", h, td]) * t_op[h, td]) <= (1 - share_dispersion[c]) * sum {t in PERIODS, h in HOUR_OF_PERIOD[t], td in TYPICAL_DAY_OF_PERIOD[t]} (sum {j in TECHNOLOGIES diff STORAGE_TECH}             (F_t[c, j, h, td] * t_op[h, td]) + (R_t_local[c, "ELECTRICITY", h, td] + R_t_exterior[c, "ELECTRICITY", h, td]) * t_op[h, td]);
 
 #subject to network_losses {c in REGIONS, eut in END_USES_TYPES, h in HOURS, td in TYPICAL_DAYS}:
 #    Network_losses[c, eut, h, td] = (-sum {j in TECHNOLOGIES diff STORAGE_TECH: layers_in_out [j, eut] < 0} ((layers_in_out[j, eut]) * F_t [c, j, h, td])) * loss_network [eut] - (End_uses [c, eut, h, td]) * loss_network[eut];
@@ -632,12 +653,21 @@ subject to network_losses {c in REGIONS, eut in END_USES_TYPES, h in HOURS, td i
 
 # [Eq. 21] 9.4 M€ is the extra investment needed if there is a big deployment of stochastic renewables
 subject to extra_grid{c in REGIONS}:
-    F [c,"GRID"] = 1 + (c_grid_extra / c_inv[c,"GRID"]) *( (F [c,"WIND_ONSHORE"]     + F [c,"WIND_OFFSHORE"]     + F [c,"PV_ROOFTOP"]   + F [c,"PV_UTILITY"]   )
-					                                     - (f_min [c,"WIND_ONSHORE"] + f_min [c,"WIND_OFFSHORE"]  + f_min [c,"PV_ROOFTOP"] + f_min [c,"PV_UTILITY"]) );
+    F [c,"GRID"] = 1 + (c_grid_extra / c_inv[c,"GRID"]) *( (F [c,"WIND_ONSHORE"]     + F [c,"WIND_OFFSHORE"]     + F [c,"PV_ROOFTOP"]   + F [c,"PV_UTILITY"]   + F [c,"PV_HS"]   )
+					                                     - (f_min [c,"WIND_ONSHORE"] + f_min [c,"WIND_OFFSHORE"]  + f_min [c,"PV_ROOFTOP"] + f_min [c,"PV_UTILITY"] + f_min [c,"PV_HS"]) );
 # [Eq. 22] DHN: assigning a cost to the network
 subject to extra_dhn{c in REGIONS}:
 	F [c,"DHN"] = sum {j in TECHNOLOGIES_OF_END_USES_TYPE["HEAT_LOW_T_DHN"]} (F [c,j]);
-	
+
+# new eq. Impose batt_hs to be suplied by pv_hs
+subject to HS_storage {c in REGIONS, h in HOURS, td in TYPICAL_DAYS}:
+	Storage_in [c, "BATT_HS", "ELECTRICITY",h,td] <=  layers_in_out["PV_HS", "ELECTRICITY"]* F_t[c, "PV_HS", h, td];
+
+subject to pv_battery_ratio_hs_min {c in REGIONS}:
+	pv_battery_ratio_min * F[c, "BATT_HS"] <= F[c, "PV_HS"];
+subject to pv_battery_ratio_hs_max {c in REGIONS}:
+	F[c, "PV_HS"] <= pv_battery_ratio_max * F[c, "BATT_HS"];
+
 ## Mobility shares
 #-----------------
 
@@ -709,7 +739,6 @@ subject to sm_limit_parabolic_trough {c in REGIONS}:
 # [Eq. 39] Limit surface area for solar
 subject to solar_area_rooftop_limited {c in REGIONS} :
 	(F[c,"PV_ROOFTOP"])/power_density_pv +(F[c,"DEC_SOLAR"]+F[c,"DHN_SOLAR"])/power_density_solar_thermal <= solar_area_rooftop [c];
-
 subject to solar_area_ground_limited {c in REGIONS} :
 	(F[c,"PV_UTILITY"])/power_density_pv
 		+ (-F[c,"PT_COLLECTOR"]/layers_in_out ["PT_POWER_BLOCK", "PT_HEAT"] - F[c,"ST_COLLECTOR"]/layers_in_out ["ST_POWER_BLOCK", "ST_HEAT"])/power_density_pv

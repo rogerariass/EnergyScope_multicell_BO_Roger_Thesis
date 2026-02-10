@@ -17,5 +17,7 @@
     "share_freight_boat_max" : 0.00000,
     "share_heat_dhn_min" : 0.00,
     "share_heat_dhn_max" : 0.00,
-    "share_ned" : {"HVC":1.00, "METHANOL":0.00, "AMMONIA":0.00}
+    "share_ned" : {"HVC":1.00, "METHANOL":0.00, "AMMONIA":0.00},
+    "share_dispersion": 0
+
 }

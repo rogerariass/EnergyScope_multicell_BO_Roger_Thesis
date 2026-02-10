@@ -1,6 +1,6 @@
-"""This script post-processes the results to get data for the sankey
+"""This script post-processes the results to get data for the sankey per region
 
-Author: Julien Jacquemin
+Author: Pablo Jimenez
 """
 
 import pandas as pd
@@ -50,9 +50,70 @@ class Cell:
             self.year_balance.loc[sto, StorageLayer[sto]] = -self.storage.loc[sto, "Year energy flux"]
 
 
+def read_regional_electricity_demand(proj_dir, space_id, case_study):
+    """
+    Lee las demandas eléctricas regionales desde el archivo reg_demands.dat
+    
+    Returns:
+        dict: Diccionario con demandas por región y total
+    """
+    # Ruta al archivo de demandas regionales
+    reg_demands_file = proj_dir / "case_studies" / space_id / case_study / "reg_demands.dat"
+    
+    # Diccionario para almacenar las demandas por región
+    regional_demands = {}
+    total_system_demand = 0
+    
+    try:
+        with open(reg_demands_file, "r") as file:
+            lines = file.readlines()
+            
+            # Buscar líneas que contengan demanda de ELECTRICITY
+            for line in lines:
+                # Saltar líneas de comentarios o encabezados
+                if line.strip().startswith('param') or line.strip() == '' or line.strip().endswith(':='):
+                    continue
+                if line.strip() == ';':  # Final del archivo
+                    break
+                    
+                # Dividir la línea por tabulaciones o espacios múltiples
+                parts = line.strip().split()
+                
+                if len(parts) >= 3:  # Debe tener al menos región, tipo y un valor
+                    region = parts[0]
+                    demand_type = parts[1]
+                    
+                    # Solo procesar líneas de demanda eléctrica
+                    if demand_type == "ELECTRICITY":
+                        # Sumar todos los valores de los sectores (columnas 3 en adelante)
+                        sector_values = [float(val) for val in parts[2:] if val != '0.0']
+                        regional_demand = sum(float(val) for val in parts[2:])
+                        
+                        # Almacenar la demanda regional
+                        regional_demands[region] = regional_demand
+                        total_system_demand += regional_demand
+                        
+                        print(f"Región {region}: Demanda eléctrica = {regional_demand:.3f} TWh")
+    
+    except FileNotFoundError:
+        print(f"Advertencia: No se encontró el archivo {reg_demands_file}")
+        print("Se usará el método anterior de cálculo de demanda")
+        return None
+    
+    # Agregar el total del sistema
+    regional_demands["Total"] = total_system_demand
+    print(f"Total del sistema: Demanda eléctrica = {total_system_demand:.3f} TWh")
+    
+    return regional_demands
+
+
 def write_sankey_file(space_id, case_study):
     proj_dir = Path(__file__).parents[3]
     output_dir = proj_dir / "case_studies" / space_id / case_study / "outputs/regional_results/"
+
+    # Leer las demandas eléctricas reales desde reg_demands.dat
+    print("Leyendo demandas eléctricas regionales...")
+    regional_elec_demands = read_regional_electricity_demand(proj_dir, space_id, case_study)
 
     with open(output_dir / "Year_balance.csv", "r") as year_balance_file:
 
@@ -96,7 +157,8 @@ def write_sankey_file(space_id, case_study):
 
     for cell in cells.values():
         file_name = "input2sankey_" + cell.name + ".csv"
-        total_elec_demand = 0
+        total_elec_demand = 0  # Generación eléctrica total de la región
+        
         with open(output_dir / file_name, "w") as input2csv_file:
             print("source,target,realValue,layerID,layerColor,layerUnit", file=input2csv_file)
 
@@ -104,17 +166,17 @@ def write_sankey_file(space_id, case_study):
                 tech_count = 0
                 for layer in cell.year_balance.columns:
                     value = cell.year_balance.loc[tech, layer]
-                    if value > 5 and tech != layer:
+                    if value > 0.00000000000000000005 and tech != layer:
                         if tech == "End Use":
                             continue
                         else:
                             if tech not in TechLayer.keys():
                                 print(
-                                    "%s,%s,%f,%s,%s,%s" % (tech, layer, value / 1000, layer, LayerColor[layer], "TWh"),
+                                    "%s,%s,%f,%s,%s,%s" % (tech, layer, value, layer, LayerColor[layer], "GWh"),
                                     file=input2csv_file)
                             else:
                                 print("%s,%s,%f,%s,%s,%s" %
-                                      (tech, layer, value / 1000, TechLayer[tech], LayerColor[TechLayer[tech]], "TWh"),
+                                      (tech, layer, value, TechLayer[tech], LayerColor[TechLayer[tech]], "GWh"),
                                       file=input2csv_file)
 
                     if value > 0:
@@ -123,73 +185,76 @@ def write_sankey_file(space_id, case_study):
             for layer in cell.year_balance.T.index:
                 for tech in cell.year_balance.T.columns:
                     value = cell.year_balance.T.loc[layer][tech]
-                    if value < -5:
+                    if value < -0.00000000000000000005:
                         if layer in EndUseLayer:
                             continue
                         elif tech != "End Use":
-                            print("%s,%s,%f,%s,%s,%s" % (layer, tech, -value / 1000, layer, LayerColor[layer], "TWh"),
+                            print("%s,%s,%f,%s,%s,%s" % (layer, tech, -value, layer, LayerColor[layer], "GWh"),
                                   file=input2csv_file)
 
             for layer in EndUseName:
                 value = cell.year_balance.loc["End Use"][layer]
-                if value < -5:
+                if value < -0.00000000000000000005:
                     print("%s,%s,%f,%s,%s,%s" %
-                          (layer, EndUseName[layer], -value / 1000, layer, LayerColor[layer], "TWh"),
+                          (layer, EndUseName[layer], -value, layer, LayerColor[layer], "GWh"),
                           file=input2csv_file)
 
-        # Read previously generated file to calculate total_elec_demand
+        # Leer el archivo generado para calcular la generación eléctrica total
         with open(output_dir / file_name, "r") as previous_file:
             for line in previous_file:
                 parts = line.strip().split(',')
                 if parts[0] == "Elec" and parts[1] == "Elec Demand":
-                    total_elec_demand += float(parts[2]) * 1000
+                    total_elec_demand += float(parts[2]) # Canviat
 
-        # Write the total sum of Curt value for each region
-        with open(output_dir / file_name, "a") as input2csv_file:  # Open in append mode to continue writing
-            file_content = []
-            # Write the total sum of Curt value for each region
+        # Obtener la demanda eléctrica real de la región
+        if regional_elec_demands and cell.name in regional_elec_demands:
+            # Usar la demanda real del archivo reg_demands.dat
+            real_demand = regional_elec_demands[cell.name]  # Convertir TWh a GWh
+        else:
+            # Fallback: usar el método anterior si no se puede leer el archivo
+            print(f"Advertencia: Usando método anterior para {cell.name}")
+            if cell.name in curt_sum_by_region.index:
+                real_demand = total_elec_demand - curt_sum_by_region[cell.name]
+            elif cell.name == "Total":
+                real_demand = total_elec_demand - total_curt
+            else:
+                real_demand = total_elec_demand
+
+        # Calcular las pérdidas eléctricas
+        elec_losses_value = total_elec_demand - real_demand
+        
+        print(f"\n--- Región {cell.name} ---")
+        print(f"Generación eléctrica total: {total_elec_demand:.1f} GWh")
+        print(f"Demanda eléctrica real: {real_demand:.1f} GWh")
+        print(f"Pérdidas eléctricas: {elec_losses_value:.1f} GWh")
+
+        # Escribir las entradas adicionales al archivo CSV
+        with open(output_dir / file_name, "a") as input2csv_file:
+            color = LayerColor["Elec"]
+            
+            # Escribir curtailment
             if cell.name in curt_sum_by_region.index:
                 curt_value = curt_sum_by_region[cell.name]
-                color = LayerColor["Elec"]
-                print("Elec,Curt.,%f,Curtailment,%s,TWh" % (curt_value / 1000, color), file=input2csv_file)
-                total_demand = total_elec_demand - curt_value
-        
-                # Close the write mode file handle
-                input2csv_file.close()
-
-                # Reopen the file in read mode
-                with open(output_dir / file_name, "r") as input2csv_file:
-                    # Iterate over lines in input2csv_file to modify Elec Demand line
-                    for line in input2csv_file:
-                        parts = line.strip().split(',')
-                        if parts[0] == "Elec" and parts[1] == "Elec Demand":
-                            line = "Elec,Elec Demand,%f,Elec Demand,%s,TWh\n" % (total_demand / 1000, color)
-                        file_content.append(line)
-
-                # Write the modified content back to input2csv_file
-                with open(output_dir / file_name, "w") as input2csv_file:
-                    input2csv_file.writelines(file_content)
-
-
+                print("Elec,Curt.,%f,Curtailment,%s,GWh" % (curt_value, color), file=input2csv_file)
             elif cell.name == "Total":
-                print("Elec,Curt.,%f,Curtailment,%s,TWh" % (total_curt / 1000, color), file=input2csv_file)
-                total_demand = total_elec_demand - total_curt
-                
-                # Close the write mode file handle
-                input2csv_file.close()
+                print("Elec,Curt.,%f,Curtailment,%s,GWh" % (total_curt, color), file=input2csv_file)
+            
+            # Escribir pérdidas eléctricas
+            print("Elec,Elec Losses,%f,Elec_Losses,%s,GWh" % (elec_losses_value, color), file=input2csv_file)
 
-                # Reopen the file in read mode
-                with open(output_dir / file_name, "r") as input2csv_file:
-                    # Iterate over lines in input2csv_file to modify Elec Demand line
-                    for line in input2csv_file:
-                        parts = line.strip().split(',')
-                        if parts[0] == "Elec" and parts[1] == "Elec Demand":
-                            line = "Elec,Elec Demand,%f,Elec Demand,%s,TWh\n" % (total_demand / 1000, color)
-                        file_content.append(line)
+        # Leer el archivo para modificar la línea de Elec Demand
+        file_content = []
+        with open(output_dir / file_name, "r") as input2csv_file:
+            for line in input2csv_file:
+                parts = line.strip().split(',')
+                if parts[0] == "Elec" and parts[1] == "Elec Demand":
+                    # Usar la demanda real calculada
+                    line = "Elec,Elec Demand,%f,Elec Demand,%s,GWh\n" % (real_demand, color)
+                file_content.append(line)
 
-                # Write the modified content back to input2csv_file
-                with open(output_dir / file_name, "w") as input2csv_file:
-                    input2csv_file.writelines(file_content)
+        # Escribir el contenido modificado de vuelta al archivo
+        with open(output_dir / file_name, "w") as input2csv_file:
+            input2csv_file.writelines(file_content)
 
 RegroupElements = {
     "Nuclear": ["NUCLEAR"],
@@ -197,7 +262,7 @@ RegroupElements = {
     "CCGT_Ammonia": ["CCGT_AMMONIA"],
     "Coal_US": ["COAL_US"],
     "Coal_IGCC": ["COAL_IGCC"],
-    "Solar PV": ["PV_ROOFTOP", "PV_UTILITY"],
+    "Solar PV": ["PV_ROOFTOP", "PV_UTILITY", "PV_HS"],
     "CSP Power Block": ["PT_POWER_BLOCK", "ST_POWER_BLOCK"],
     "Wind Onshore": ["WIND_ONSHORE"],
     "Wind Offshore": ["WIND_OFFSHORE"],
@@ -207,7 +272,7 @@ RegroupElements = {
     "Tidal Power": ["TIDAL_STREAM", "TIDAL_RANGE"],
     "Wave": ["WAVE"],
     "Geothermal": ["GEOTHERMAL"],
-    "Diesel Genset": ["GENSET_DIESEL"],
+    "Diesel Genset": ["GENSET_DIESEL", "HS_DIESEL"],
     "Biomass power plant": ["ST_BIOMASS", "ST_SNG", "FB_ST_BIOMASS", "CFB_ST_BIOMASS", "BFB_ST_BIOMASS"],
     "Fuel cell": ["FUEL_CELL"],
     "Biofuels": ["FERMENTATION_TO_BIOETHANOL", "ESTERIFICATION_TO_BIODIESEL"],
@@ -227,7 +292,7 @@ RegroupElements = {
     "Stoves": ["STOVE_WOOD", "STOVE_LPG", "STOVE_NG", "STOVE_OIL", "STOVE_ELEC"],
     "Lighting": ["CONVENTIONAL_BULB", "LED_BULB", "CONVENTIONAL_LIGHT", "LED_LIGHT"],
     "Food preservation": ["REFRIGERATOR_EL"],
-    "Cooling": ["DEC_ELEC_COLD", "IND_ELEC_COLD"
+    "Cooling": ["DEC_ELEC_COLD", "DEC_ELEC_COLD_FAN", "IND_ELEC_COLD"
                      #"DEC_THHp_GAS_COLD", 
                      ],
     # "Big Split":        ["BIG_SPLIT"],
